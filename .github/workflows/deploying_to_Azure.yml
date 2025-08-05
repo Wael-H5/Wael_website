@@ -1,0 +1,30 @@
+name: Deploying the containerised image to ACR
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  containerize_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Create a copy of the Github code in the container
+      uses: actions/checkout@v2
+
+    - name: Login to ACR
+      uses: azure/docker-login@v1
+      with: 
+        login-server: ${{ secrets.ACR_LOGINSERVER }}
+        username: ${{ secrets.ACR_REGISTRY_USERNAME }}
+        password: ${{ secrets.ACR_PASSWORD }}
+
+    - name: Build Docker image
+      run: |
+          docker build -t ${{ secrets.ACR_LOGINSERVER }}/${{ secrets.WEBAPP_NAME }}:latest .
+
+    - name: Push Docker image to ACR
+      run: |
+          docker push ${{ secrets.ACR_LOGINSERVER }}/${{ secrets.WEBAPP_NAME }}:latest
